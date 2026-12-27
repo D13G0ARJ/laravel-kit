@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Data;
+
+final readonly class {Model}Data
+{
+    public function __construct(
+        public string $name,
+    ) {}
+}

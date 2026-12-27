@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Actions;
+
+use App\Modules\Audit\Actions\RecordAudit;
+use App\Modules\{Models}\Models\{Model};
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Hides the record; the row stays in the database.
+ */
+final readonly class Delete{Model}
+{
+    public function __construct(private RecordAudit $audit) {}
+
+    public function handle({Model} ${model}): void
+    {
+        DB::transaction(function () use (${model}): void {
+            ${model}->delete();
+
+            $this->audit->handle('{param}.deleted', ${model});
+        });
+    }
+}

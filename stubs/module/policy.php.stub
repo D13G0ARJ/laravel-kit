@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Policies;
+
+use App\Models\User;
+use App\Modules\{Models}\Enums\{Model}Permission;
+use App\Modules\{Models}\Models\{Model};
+
+final class {Model}Policy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->can({Model}Permission::View->value);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->can({Model}Permission::Create->value);
+    }
+
+    public function update(User $user, {Model} ${model}): bool
+    {
+        return $user->can({Model}Permission::Update->value);
+    }
+
+    public function delete(User $user, {Model} ${model}): bool
+    {
+        return $user->can({Model}Permission::Delete->value);
+    }
+}

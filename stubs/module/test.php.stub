@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\{Models}\Models\{Model};
+use Illuminate\Support\Str;
+
+it('lists one page of records, filtered by the search', function (): void {
+    {Model}::factory(30)->create();
+    {Model}::factory()->create(['name' => 'Zafiro único']);
+
+    $this->actingAs(admin())->get(route('{slug}.index'))
+        ->assertInertia(fn ($page) => $page
+            ->component('{slug}/Index')
+            ->has('table.rows', 25)
+            ->where('table.meta.total', 31));
+
+    $this->get(route('{slug}.index', ['search' => 'Zafiro']))
+        ->assertInertia(fn ($page) => $page->has('table.rows', 1));
+});
+
+it('creates, updates and hides a record', function (): void {
+    $this->actingAs(admin())
+        ->post(route('{slug}.store'), ['name' => 'Primero'])
+        ->assertSessionHasNoErrors();
+
+    $record = {Model}::query()->firstOrFail();
+
+    $this->put(route('{slug}.update', $record), ['name' => 'Segundo'])->assertSessionHasNoErrors();
+    expect($record->refresh()->name)->toBe('Segundo');
+
+    $this->delete(route('{slug}.destroy', $record))->assertRedirect();
+    $this->assertSoftDeleted($record);
+});
+
+it('does not create the same record twice when a submission is retried', function (): void {
+    $headers = ['Idempotency-Key' => (string) Str::uuid()];
+
+    $this->actingAs(admin());
+    $this->post(route('{slug}.store'), ['name' => 'Una vez'], $headers);
+    $this->post(route('{slug}.store'), ['name' => 'Una vez'], $headers);
+
+    expect({Model}::query()->count())->toBe(1);
+});
+
+it('validates and rejects users without permission', function (): void {
+    $this->actingAs(admin())->post(route('{slug}.store'), [])->assertSessionHasErrors('name');
+
+    $record = {Model}::factory()->create();
+
+    $this->actingAs(member());
+    $this->get(route('{slug}.index'))->assertForbidden();
+    $this->post(route('{slug}.store'), ['name' => 'X'])->assertForbidden();
+    $this->put(route('{slug}.update', $record), ['name' => 'X'])->assertForbidden();
+    $this->delete(route('{slug}.destroy', $record))->assertForbidden();
+});

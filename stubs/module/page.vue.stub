@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
+import { ref } from 'vue';
+import DataTable from '@/components/data/DataTable.vue';
+import ConfirmDialog from '@/components/feedback/ConfirmDialog.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import { Button } from '@/components/ui/button';
+import { formatDateTime } from '@/lib/format';
+import {Model}FormModal from '@/modules/{slug}/{Model}FormModal.vue';
+import type { {Model}Row } from '@/modules/{slug}/types';
+import { destroy, index } from '@/routes/{slug}';
+import type { Column, TableFilter, TablePage } from '@/types';
+
+defineProps<{ table: TablePage<{Model}Row> }>();
+
+defineOptions({
+    layout: { breadcrumbs: [{ title: '{Label}', href: index() }] },
+});
+
+const columns: Column[] = [
+    { key: 'name', label: 'Nombre', sortable: true },
+    { key: 'created_at', label: 'Creado', sortable: true },
+];
+
+const filters: TableFilter[] = [
+    { name: 'from', label: 'Desde' },
+    { name: 'to', label: 'Hasta' },
+];
+
+const editing = ref<{Model}Row | 'new' | null>(null);
+const deleting = ref<{Model}Row | null>(null);
+
+function remove(record: {Model}Row): void {
+    router.visit(destroy(record.id), {
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => (deleting.value = null),
+    });
+}
+</script>
+
+<template>
+    <div class="space-y-6 p-4">
+        <PageHeader title="{Label}">
+            <template #actions>
+                <Button @click="editing = 'new'"><Plus /> Nuevo</Button>
+            </template>
+        </PageHeader>
+
+        <DataTable
+            :table="table"
+            :columns="columns"
+            :filters="filters"
+            search-label="Buscar por nombre"
+        >
+            <template #cell-created_at="{ row }">
+                {{ formatDateTime(row.created_at) }}
+            </template>
+            <template #actions="{ row }">
+                <Button size="sm" variant="ghost" @click="editing = row">
+                    Editar
+                </Button>
+                <Button size="sm" variant="ghost" @click="deleting = row">
+                    Eliminar
+                </Button>
+            </template>
+        </DataTable>
+
+        <{Model}FormModal
+            v-if="editing"
+            :record="editing === 'new' ? null : editing"
+            @close="editing = null"
+        />
+        <ConfirmDialog
+            v-if="deleting"
+            title="¿Eliminar este registro?"
+            :description="`«${deleting.name}» dejará de aparecer en el sistema.`"
+            confirm-label="Eliminar"
+            @confirm="remove(deleting)"
+            @cancel="deleting = null"
+        />
+    </div>
+</template>

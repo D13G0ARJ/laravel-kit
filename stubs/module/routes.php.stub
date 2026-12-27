@@ -1,0 +1,8 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\{Models}\Http\Controllers\{Model}Controller;
+use Illuminate\Support\Facades\Route;
+
+Route::resource('{slug}', {Model}Controller::class)->only(['index', 'store', 'update', 'destroy']);

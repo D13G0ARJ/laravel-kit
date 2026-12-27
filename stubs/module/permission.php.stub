@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Enums;
+
+enum {Model}Permission: string
+{
+    case View = '{slug}.view';
+    case Create = '{slug}.create';
+    case Update = '{slug}.update';
+    case Delete = '{slug}.delete';
+}

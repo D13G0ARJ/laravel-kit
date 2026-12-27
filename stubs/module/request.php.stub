@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Http\Requests;
+
+use App\Modules\{Models}\Data\{Model}Data;
+use App\Modules\{Models}\Models\{Model};
+use Illuminate\Foundation\Http\FormRequest;
+
+final class Save{Model}Request extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $target = $this->route('{param}');
+
+        return $target instanceof {Model}
+            ? $this->user()?->can('update', $target) === true
+            : $this->user()?->can('create', {Model}::class) === true;
+    }
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+        ];
+    }
+
+    public function toData(): {Model}Data
+    {
+        return new {Model}Data(
+            name: $this->string('name')->toString(),
+        );
+    }
+}

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Actions;
+
+use App\Modules\Audit\Actions\RecordAudit;
+use App\Modules\{Models}\Data\{Model}Data;
+use App\Modules\{Models}\Models\{Model};
+use Illuminate\Support\Facades\DB;
+
+final readonly class Save{Model}
+{
+    public function __construct(private RecordAudit $audit) {}
+
+    public function handle({Model} ${model}, {Model}Data $data): {Model}
+    {
+        return DB::transaction(function () use (${model}, $data): {Model} {
+            ${model}->fill(['name' => $data->name])->save();
+
+            $this->audit->handle(
+                ${model}->wasRecentlyCreated ? '{param}.created' : '{param}.updated',
+                ${model},
+            );
+
+            return ${model};
+        });
+    }
+}

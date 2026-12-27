@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models}\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\{Models}\Actions\Delete{Model};
+use App\Modules\{Models}\Actions\Save{Model};
+use App\Modules\{Models}\Http\Requests\Save{Model}Request;
+use App\Modules\{Models}\Models\{Model};
+use App\Modules\{Models}\Queries\{Model}Listing;
+use App\Shared\Listing\ListParams;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class {Model}Controller extends Controller
+{
+    public function index(Request $request, {Model}Listing $listing): Response
+    {
+        Gate::authorize('viewAny', {Model}::class);
+
+        return Inertia::render('{slug}/Index', [
+            'table' => $listing->present(ListParams::fromRequest($request)),
+        ]);
+    }
+
+    public function store(Save{Model}Request $request, Save{Model} $save): RedirectResponse
+    {
+        $save->handle(new {Model}, $request->toData());
+
+        return $this->saved('{Singular}: registro creado.');
+    }
+
+    public function update(Save{Model}Request $request, {Model} ${param}, Save{Model} $save): RedirectResponse
+    {
+        $save->handle(${param}, $request->toData());
+
+        return $this->saved('{Singular}: cambios guardados.');
+    }
+
+    public function destroy({Model} ${param}, Delete{Model} $delete): RedirectResponse
+    {
+        Gate::authorize('delete', ${param});
+        $delete->handle(${param});
+
+        return $this->saved('{Singular}: registro eliminado.');
+    }
+}

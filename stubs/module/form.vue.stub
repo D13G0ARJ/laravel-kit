@@ -1,0 +1,38 @@
+<script setup lang="ts">
+import FormModal from '@/components/forms/FormModal.vue';
+import TextField from '@/components/forms/TextField.vue';
+import { useProtectedForm } from '@/composables/useProtectedForm';
+import type { {Model}Row } from '@/modules/{slug}/types';
+import { store, update } from '@/routes/{slug}';
+
+const { record } = defineProps<{
+    /** Null to create a new one. */
+    record: {Model}Row | null;
+}>();
+
+const emit = defineEmits<{ close: [] }>();
+
+const protection = useProtectedForm({
+    name: record ? `{slug}.${record.id}` : '{slug}.create',
+    label: record ? `{Singular}: ${record.name}` : '{Singular}: nuevo',
+    fields: {
+        name: record?.name ?? '',
+    },
+    target: record ? update(record.id) : store(),
+    queueOffline: record === null,
+    onSaved: () => emit('close'),
+});
+
+const { form, errors } = protection;
+</script>
+
+<template>
+    <FormModal
+        :title="record ? '{Singular}: editar' : '{Singular}: nuevo'"
+        description="Los cambios se aplican al guardar."
+        :protection="protection"
+        @close="emit('close')"
+    >
+        <TextField v-model="form.name" label="Nombre" :error="errors.name" />
+    </FormModal>
+</template>

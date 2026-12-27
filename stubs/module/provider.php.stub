@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{Models};
+
+use App\Modules\{Models}\Enums\{Model}Permission;
+use App\Modules\{Models}\Models\{Model};
+use App\Modules\{Models}\Policies\{Model}Policy;
+use App\Shared\Modules\ModuleServiceProvider;
+use App\Shared\Modules\NavigationItem;
+use App\Shared\Modules\PermissionDefinition;
+
+final class {Models}ServiceProvider extends ModuleServiceProvider
+{
+    public function permissions(): array
+    {
+        return array_map(
+            fn ({Model}Permission $permission): PermissionDefinition => new PermissionDefinition($permission->value),
+            {Model}Permission::cases(),
+        );
+    }
+
+    public function navigation(): array
+    {
+        return [new NavigationItem('{Label}', '{slug}.index', {Model}Permission::View->value)];
+    }
+
+    protected function policies(): array
+    {
+        return [{Model}::class => {Model}Policy::class];
+    }
+}

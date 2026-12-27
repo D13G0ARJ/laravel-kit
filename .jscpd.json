@@ -1,0 +1,19 @@
+{
+    "path": ["app", "resources/js", "tests"],
+    "ignore": [
+        "**/components/ui/**",
+        "**/js/actions/**",
+        "**/js/routes/**",
+        "**/js/wayfinder/**",
+        "**/app/Providers/**",
+        "**/Database/Factories/**",
+        "**/app/Concerns/**",
+        "**/Http/Requests/Settings/**",
+        "**/tests/Feature/Auth/**",
+        "**/tests/Feature/Settings/**"
+    ],
+    "mode": "weak",
+    "minTokens": 100,
+    "threshold": 0,
+    "reporters": ["console"]
+}
